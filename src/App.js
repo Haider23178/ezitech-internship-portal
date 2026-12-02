@@ -1,9 +1,42 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import { supabase } from "./supabaseClient";
 import ApplicationForm from "./ApplicationForm";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 import "./App.css";
 
 function App() {
+const [user, setUser] = useState(null);
+
+useEffect(() => {
+// Check currently logged-in user
+supabase.auth.getUser().then(({ data: { user } }) => {
+setUser(user);
+});
+
+// Listen for login and logout changes
+const {
+  data: { subscription },
+} = supabase.auth.onAuthStateChange((_event, session) => {
+  setUser(session?.user || null);
+});
+
+return () => subscription.unsubscribe();
+
+}, []);
+
+const handleLogout = async () => {
+const { error } = await supabase.auth.signOut();
+
+if (error) {
+  alert(error.message);
+} else {
+  alert("Logged out successfully!");
+}
+
+};
+
 const testConnection = async () => {
 const { data, error } = await supabase
 .from("applicants")
@@ -18,85 +51,83 @@ if (error) {
 };
 
 return (
+<BrowserRouter>
 <div className="App">
+<nav className="navbar">
+<h2>Internship Portal</h2>
 
-  {/* Navigation Bar */}
-  <nav className="navbar">
-    <h2>Internship Portal</h2>
+      <div>
+        <Link to="/">Home</Link>
+        <Link to="/apply">Apply Now</Link>
+        <Link to="/login">Login</Link>
+        <Link to="/dashboard">Dashboard</Link>
 
-    <div>
-      <a href="/">Home</a>
-      <a href="/apply">Apply Now</a>
-      <a href="/login">Login</a>
-    </div>
-  </nav>
+        {user && (
+          <button onClick={handleLogout}>
+            Logout
+          </button>
+        )}
+      </div>
+    </nav>
 
-  {/* Hero Section */}
-  <section className="hero">
-    <h1>Start Your Career With Us</h1>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <>
+            <section className="hero">
+              <h1>Start Your Career With Us</h1>
 
-    <p>
-      Explore internship opportunities, apply online,
-      and track your application status.
-    </p>
+              <p>
+                Explore internship opportunities, apply online,
+                and track your application status.
+              </p>
 
-    <div className="hero-buttons">
-      <button
-        onClick={() =>
-          document.getElementById("application-form")
-            ?.scrollIntoView({ behavior: "smooth" })
+              <div className="hero-buttons">
+                <Link to="/apply">
+                  <button>Apply for Internship</button>
+                </Link>
+
+                <button onClick={testConnection}>
+                  Test Supabase Connection
+                </button>
+              </div>
+            </section>
+
+            <section className="features">
+              <h2>Why Join Our Internship Program?</h2>
+
+              <div className="feature-container">
+                <div className="feature-card">
+                  <h3>Easy Application</h3>
+                  <p>Submit your internship application online.</p>
+                </div>
+
+                <div className="feature-card">
+                  <h3>Track Progress</h3>
+                  <p>Check your application status anytime.</p>
+                </div>
+
+                <div className="feature-card">
+                  <h3>Career Growth</h3>
+                  <p>Develop your skills and gain experience.</p>
+                </div>
+              </div>
+            </section>
+          </>
         }
-      >
-        Apply for Internship
-      </button>
+      />
 
-      <button onClick={testConnection}>
-        Test Supabase Connection
-      </button>
-    </div>
-  </section>
+      <Route path="/apply" element={<ApplicationForm />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+    </Routes>
 
-  {/* Application Form */}
-  <section id="application-form">
-    <ApplicationForm />
-  </section>
-
-  {/* Features Section */}
-  <section className="features">
-    <h2>Why Join Our Internship Program?</h2>
-
-    <div className="feature-container">
-
-      <div className="feature-card">
-        <h3>Easy Application</h3>
-        <p>
-          Submit your internship application online.
-        </p>
-      </div>
-
-      <div className="feature-card">
-        <h3>Track Progress</h3>
-        <p>
-          Check your application status anytime.
-        </p>
-      </div>
-
-      <div className="feature-card">
-        <h3>Career Growth</h3>
-        <p>
-          Develop your skills and gain experience.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  {/* Footer */}
-  <footer>
-    <p>© 2026 Internship Application System</p>
-  </footer>
-
-</div>
+    <footer>
+      <p>© 2026 Internship Application System</p>
+    </footer>
+  </div>
+</BrowserRouter>
 
 );
 }
