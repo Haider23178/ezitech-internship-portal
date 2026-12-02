@@ -1,6 +1,6 @@
 Ezitech Internship Application System
 
-A React-based internship application portal built with React.js and Supabase. The portal allows applicants to submit internship applications through a multi-step form, upload PDF resumes, and securely store application information.
+A React-based internship application portal built with React.js and Supabase. The portal allows applicants to submit internship applications through a multi-step form, upload PDF resumes, securely store application information, and track their application status through a personal dashboard.
 
 1. Technologies Used
 
@@ -11,6 +11,7 @@ A React-based internship application portal built with React.js and Supabase. Th
 - Yup (Form Validation)
 - Supabase
 - PostgreSQL
+- Supabase Authentication
 - Supabase Storage
 - Supabase Edge Functions
 - Node.js
@@ -33,6 +34,14 @@ A React-based internship application portal built with React.js and Supabase. Th
 - Submission success message
 - Duplicate email protection
 - IP-based submission rate-limiting mechanism
+- Applicant login using email and password
+- Applicant dashboard
+- Application status badge
+- Application status timeline
+- Applicant profile editing
+- Automatic status-log entry after profile updates
+- Logout functionality
+- Protected dashboard requiring authentication
 
 3. Database Design
 
@@ -43,6 +52,7 @@ Applicants
 Stores applicant information:
 
 - Applicant ID
+- User ID
 - Full Name
 - Email
 - Phone
@@ -64,7 +74,7 @@ Stores resume file metadata:
 
 Status Logs
 
-Stores application status history:
+Stores application status history and profile update activity:
 
 - Log ID
 - Applicant ID
@@ -117,22 +127,63 @@ The Supabase Edge Function:
 - Saves resume metadata.
 - Returns a success response to the React application.
 
-7. Security
+7. Applicant Authentication
+
+Supabase Authentication is used for applicant login.
+
+Features include:
+
+- Email and password authentication.
+- Secure login through Supabase.
+- Authentication state management.
+- Logout functionality.
+- Protected applicant dashboard.
+- Applicant-specific data access.
+
+Applicants must log in before accessing their dashboard.
+
+8. Applicant Dashboard and Status Tracking
+
+The applicant dashboard allows authenticated applicants to view and manage their application information.
+
+Dashboard features include:
+
+- View applicant details.
+- View application status.
+- Status badge displaying Pending, Approved, or Rejected.
+- Application status timeline.
+- Edit applicant profile.
+- Update full name, phone, university, and degree.
+- Save profile changes to Supabase.
+
+Status Timeline
+
+The dashboard retrieves status history from the "status_logs" table and displays entries chronologically.
+
+A database trigger automatically creates a status-log entry when an applicant updates their profile.
+
+The application status remains unchanged during a profile update.
+
+9. Security
 
 Security features implemented include:
 
 - Row Level Security (RLS).
 - Private resume Storage bucket.
+- Supabase Authentication.
+- Applicant-specific database access.
+- Protected applicant dashboard.
 - Supabase Edge Function for application submission.
 - Service-role key restricted to the server-side Edge Function.
 - Duplicate email protection.
 - IP-based rate-limiting mechanism.
 - PDF file validation.
 - Maximum file size validation.
+- Restricted applicant profile update permissions.
 
 The Supabase service-role key must never be exposed in the React frontend or committed to GitHub.
 
-8. Rate Limiting
+10. Rate Limiting
 
 A database-based rate-limiting mechanism is implemented to restrict submission attempts.
 
@@ -140,13 +191,13 @@ The system is designed to allow a maximum of three submission attempts per IP ad
 
 IP addresses are hashed before being stored in the rate-limit table.
 
-9. Sample Data
+11. Sample Data
 
 A Node.js script generates sample applicant records.
 
 Script location:
 
-scripts/seedApplicants.js
+"scripts/seedApplicants.js"
 
 Run the script using:
 
@@ -156,25 +207,37 @@ The script uses local environment variables.
 
 Never upload environment files containing secret keys to GitHub.
 
-10. Project Structure
+12. Project Structure
 
 internship-portal/
 │
 ├── public/
+│
 ├── src/
+│   ├── pages/
+│   │   ├── Dashboard.js
+│   │   └── Login.js
+│   │
 │   ├── ApplicationForm.js
-│   └── ...
+│   ├── App.js
+│   ├── App.css
+│   └── supabaseClient.js
+│
 ├── scripts/
 │   └── seedApplicants.js
+│
 ├── supabase/
+│   ├── functions/
+│   │   └── submit-application/
+│   │       └── index.ts
 │   ├── schema.sql
 │   └── policies.sql
-├── .env.seed
+│
 ├── .gitignore
 ├── package.json
 └── README.md
 
-11. Local Setup
+13. Local Setup
 
 1. Install Node.js.
 2. Clone the repository.
@@ -190,9 +253,9 @@ npm start
 
 The application normally runs at:
 
-http://localhost:3001
+"http://localhost:3000"
 
-12. Task Deliverables
+14. Task Deliverables
 
 Task 1: Database Design and Supabase Configuration
 
@@ -217,7 +280,19 @@ Task 2: Multi-Step Application Form
 - Resume metadata saved in database.
 - Submission success message.
 
-13. Security Note
+Task 3: Applicant Dashboard and Status Tracking
+
+- Supabase email/password authentication.
+- Applicant-specific dashboard.
+- Application status badge.
+- Application status timeline.
+- Applicant profile editing.
+- Updated applicant details saved to Supabase.
+- Automatic status-log entry after profile updates.
+- Logout functionality.
+- Protected dashboard access.
+
+15. Security Note
 
 Never commit the following to GitHub:
 
