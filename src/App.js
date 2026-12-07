@@ -4,6 +4,8 @@ import { supabase } from "./supabaseClient";
 import ApplicationForm from "./ApplicationForm";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 
 function App() {
@@ -121,6 +123,8 @@ return (
       <Route path="/apply" element={<ApplicationForm />} />
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/admin-login" element={<AdminLogin />} />
+      <Route path="/admin-dashboard" element={<AdminDashboard />} />
     </Routes>
 
     <footer>

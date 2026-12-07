@@ -304,3 +304,23 @@ Never commit the following to GitHub:
 - Private credentials
 
 Always keep sensitive credentials in secure environment variables.
+
+Task 4 – Admin Console with Filters, CSV Export, and Email Alerts
+
+The Admin Console allows authorized administrators to manage internship applications.
+
+Features Implemented
+
+- Admin Authentication: Secure admin login with role-based access.
+- Protected Dashboard: Only users with the admin role can access the admin dashboard.
+- Application Management: Admin can view all submitted internship applications.
+- Status Filters: Applications can be filtered by Pending, Approved, and Rejected status.
+- Date Filters: Admin can filter applications by application date.
+- Status Updates: Admin can change an applicant's status.
+- Status Logs: Every status change is recorded in the Supabase database.
+- CSV Export: Admin can download filtered application records as a CSV file.
+- Email Notifications: A mock email notification is generated when an application status changes. The notification details appear in the browser console.
+
+Technologies Used
+
+React.js, JavaScript, Supabase Authentication, Supabase PostgreSQL, and CSV Export.
